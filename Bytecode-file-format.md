@@ -16,30 +16,32 @@ Because most of the values in the structures are of variable size, it is impossi
 
 ### Main structure
 
-| size (bytes/struct) | name          | description                                      |
-|---------------------|---------------|--------------------------------------------------|
-| 3                   | `magic`       | "HLB"                                            |
-| 1                   | `version`     |                                                  |
-| *var*               | `flags`       | has debug info                                   |
-| *var*               | `nints`       |                                                  |
-| *var*               | `nfloats`     |                                                  |
-| *var*               | `nstrings`    |                                                  |
-| *var*               | `nbytes`      | if version >= 5                                  |
-| *var*               | `ntypes`      |                                                  |
-| *var*               | `nglobals`    |                                                  |
-| *var*               | `nnatives`    |                                                  |
-| *var*               | `nfunctions`  |                                                  |
-| *var*               | `nconstants`  | if version >= 4                                  |
-| *var*               | `entrypoint`  | findex                                           |
-| 4 * `nints`         | `ints`        | i32 constant pool                                |
-| 8 * `nfloats`       | `floats`      | f64 constant pool                                |
-| **strings**         | `strings`     | string constant pool                             |
-| 4                   | `bytes_size`  | amount to read for bytes data                    |
-| `bytes_size`        | `bytes_data`  | byte strings data                                |
-| *var* * `nbytes`    | `bytes_pos`   | pos of byte strings in `bytes_data`              |
-| 4                   | `ndebugfiles` | if has debug info, number of debug files entries |
-| **strings**         | `debugfiles`  | if has debug info                                |
-| `ntypes` * **type** | `types`       | types definitions                                |
+| size (bytes/struct)                 | name          | description                                           |
+|-------------------------------------|---------------|-------------------------------------------------------|
+| 3                                   | `magic`       | "HLB"                                                 |
+| 1                                   | `version`     |                                                       |
+| *var*                               | `flags`       | has debug info                                        |
+| *var*                               | `nints`       |                                                       |
+| *var*                               | `nfloats`     |                                                       |
+| *var*                               | `nstrings`    |                                                       |
+| *var*                               | `nbytes`      | if version >= 5                                       |
+| *var*                               | `ntypes`      |                                                       |
+| *var*                               | `nglobals`    |                                                       |
+| *var*                               | `nnatives`    |                                                       |
+| *var*                               | `nfunctions`  |                                                       |
+| *var*                               | `nconstants`  | if version >= 4                                       |
+| *var*                               | `entrypoint`  | findex                                                |
+| 4 * `nints`                         | `ints`        | i32 constant pool                                     |
+| 8 * `nfloats`                       | `floats`      | f64 constant pool                                     |
+| [**strings**](#strings-block)       | `strings`     | string constant pool                                  |
+| 4                                   | `bytes_size`  | amount to read for bytes data                         |
+| `bytes_size`                        | `bytes_data`  | byte strings data                                     |
+| *var* * `nbytes`                    | `bytes_pos`   | pos of byte strings in `bytes_data`                   |
+| 4                                   | `ndebugfiles` | if has debug info, number of debug files entries      |
+| [**strings**](#strings-block)       | `debugfiles`  | if has debug info                                     |
+| `ntypes` * [**type**](#types)       | `types`       | types definitions                                     |
+| *var* * `nglobals`                  | `globals`     | types of each globals                                 |
+| `nnatives` * [**native**](#natives) | `natives`     | Native functions to be loaded from external libraries |
 
 ### Strings block
 
@@ -52,35 +54,35 @@ Because most of the values in the structures are of variable size, it is impossi
 
 | size | name         | description                               |
 |------|--------------|-------------------------------------------|
-| 1    | `kind`       | type kind                                 |
+| 1    | `kind`       | [type kind](#type-kinds)                  |
 | *?*  | `definition` | empty or some data based on the type kind |
 
 #### Type kinds
 
-| kind | name     | data?        |
-|------|----------|--------------|
-| 0    | void     |              |
-| 1    | u8       |              |
-| 2    | u16      |              |
-| 3    | i32      |              |
-| 4    | i64      |              |
-| 5    | f32      |              |
-| 6    | f64      |              |
-| 7    | bool     |              |
-| 8    | bytes    |              |
-| 9    | Dyn      |              |
-| 10   | Fun      | [data](#fun) |
-| 11   | Obj      | [data](#obj) |
-| 12   | Array    |              |
-| 13   | Type     |              |
-| 14   | Ref      | yes          |
-| 15   | Virtual  | yes          |
-| 16   | DynObj   |              |
-| 17   | Abstract | yes          |
-| 18   | Enum     | yes          |
-| 19   | Null     | yes          |
-| 20   | Method   | yes          |
-| 21   | Struct   | yes          |
+| kind | name                  | description                                                 |
+|------|-----------------------|-------------------------------------------------------------|
+| 0    | void                  | _no data_                                                   |
+| 1    | u8                    | _no data_                                                   |
+| 2    | u16                   | _no data_                                                   |
+| 3    | i32                   | _no data_                                                   |
+| 4    | i64                   | _no data_                                                   |
+| 5    | f32                   | _no data_                                                   |
+| 6    | f64                   | _no data_                                                   |
+| 7    | bool                  | _no data_                                                   |
+| 8    | bytes                 | _no data_                                                   |
+| 9    | Dyn                   | _no data_, dynamic type, can be anything                    |
+| 10   | [Fun](#fun)           | function type / signature                                   |
+| 11   | [Obj](#obj)           | object type (haxe class)                                    |
+| 12   | Array                 | _no data_, arrays are dynamic                               |
+| 13   | Type                  | _no data_, the Type type, for reflection                    |
+| 14   | [Ref](#ref)           | reference                                                   |
+| 15   | [Virtual](#virtual)   | virtual, basically a json object with keys and values       |
+| 16   | DynObj                | _no data_, like Dyn but it is an object                     |
+| 17   | [Abstract](#abstract) | abstract class                                              |
+| 18   | [Enum](#enum)         | enum with its variants                                      |
+| 19   | [Null](#null)         | Can possibly be null type, types aren't nullable by default |
+| 20   | [Method](#method)     | like Fun, but different                                     |
+| 21   | [Struct](#struct)     | like Obj, but different                                     |
 
 #### Fun
 
@@ -90,14 +92,51 @@ Because most of the values in the structures are of variable size, it is impossi
 | *var* * `nargs` | `args`  | type references of the function args |
 | *var*           | `ret`   | return type                          |
 
-
 #### Obj
 
 | size            | name    | description                          |
 |-----------------|---------|--------------------------------------|
 | *var*           | `name`  | string ref                           |
 
+#### Ref
 
+The type of reference : Ref&lt;T>
+
+| size  | name   | description               |
+|-------|--------|---------------------------|
+| *var* | `type` | type behind the reference |
+
+#### Virtual
+
+#### Abstract
+
+#### Enum
+
+#### Null
+
+| size  | name   | description |
+|-------|--------|-------------|
+| *var* | `type` | inner type  |
+
+#### Method
+
+Same structure as [Fun](#fun).
+
+#### Struct
+
+Same structure as [Obj](#obj).
+
+### Natives
+
+| size  | name     | description               |
+|-------|----------|---------------------------|
+| *var* | `lib`    | string ref, lib name      |
+| *var* | `name`   | string ref, function name |
+| *var* | `type`   | type ref, function type   |
+| *var* | `findex` | global function index     |
+
+`lib` is the name of the external library to load. An exception is `std` which points directly to the standard library
+present in hashlink. If `lib` contains a `?`, it means the library is optional and can possibly not be present.
 
 ## About bytecode data types
 
