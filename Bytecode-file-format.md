@@ -146,9 +146,9 @@ class B extends A {
 }
 ```
 
-In this example, the index of the field `b` is 1, while the index of `a` is 1.
+In this example, the index of the field `b` is 1, while the index of `a` is 0.
 
-A consequence of this system is that you need to traverse the entire type hierarchy to gather all fields.
+A consequence of this system is that you need to traverse the entire type hierarchy to gather all fields to know their indexes.
 
 ##### Proto
 
