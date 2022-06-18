@@ -87,7 +87,7 @@ without parsing the whole file beforehand.
 | 12   | Array                 | _no data_, arrays are dynamic                               |
 | 13   | Type                  | _no data_, the Type type, for reflection                    |
 | 14   | [Ref](#ref)           | reference                                                   |
-| 15   | [Virtual](#virtual)   | virtual, basically a json object with keys and values       |
+| 15   | [Virtual](#virtual)   | like an anonymous class                                     |
 | 16   | DynObj                | _no data_, like Dyn but it is an object                     |
 | 17   | [Abstract](#abstract) | abstract class                                              |
 | 18   | [Enum](#enum)         | enum with its variants                                      |
@@ -103,11 +103,73 @@ without parsing the whole file beforehand.
 | *var* * `nargs` | `args`  | type references of the function args |
 | *var*           | `ret`   | return type                          |
 
+##### Function names
+
+As you can see, a function has no name. Its name can be inferred from where it is used though. They are bound as class
+methods (protos) or into class fields (bindings), so you can name them from that (after parsing the whole thing).
+
 #### Obj
 
-| size            | name    | description                          |
-|-----------------|---------|--------------------------------------|
-| *var*           | `name`  | string ref                           |
+| size                                  | name        | description                                                      |
+|---------------------------------------|-------------|------------------------------------------------------------------|
+| *var*                                 | `name`      | string ref                                                       |
+| *var*                                 | `super`     | type ref, supertype (can be < 0, -> no supertype)                |
+| *var*                                 | `global`    | global ref, global representing the static fields                |
+| *var*                                 | `nfields`   | number of fields                                                 |
+| *var*                                 | `nprotos`   | number of methods                                                |
+| *var*                                 | `nbindings` | number of field bindings                                         |
+| `nfields` * [**field**](#field)       | `fields`    | class fields                                                     |
+| `nprotos` * [**proto**](#proto)       | `protos`    | class methods                                                    |
+| `nbindings` * [**binding**](#binding) | `protos`    | bindings between fields and functions (usually static functions) |
+
+##### Field
+
+Field definition for an Obj or a Virtual
+
+| size  | name   | description           |
+|-------|--------|-----------------------|
+| *var* | `name` | string ref, name      |
+| *var* | `type` | type ref of the field |
+
+###### Field references
+
+Fields references are positive numbers only valid in a given type hierarchy. They are the field index in an array of all
+the fields in the hierarchy in order. Example :
+
+```haxe
+class A {
+  var a: Int;
+}
+
+class B extends A {
+  var b: Int;
+}
+```
+
+In this example, the index of the field `b` is 1, while the index of `a` is 1.
+
+A consequence of this system is that you need to traverse the entire type hierarchy to gather all fields.
+
+##### Proto
+
+It's called Proto, but it's basically a class method.
+
+| size  | name     | description           |
+|-------|----------|-----------------------|
+| *var* | `name`   | string ref, name      |
+| *var* | `findex` | global function index |
+| *var* | `pindex` | ?                     |
+
+##### Binding
+
+Bind a field to a function, usually for static functions or constructors.
+
+| size  | name     | description           |
+|-------|----------|-----------------------|
+| *var* | `field`  | field ref             |
+| *var* | `findex` | global function index |
+
+See [field references](#field-references).
 
 #### Ref
 
@@ -119,9 +181,34 @@ The type of reference : Ref&lt;T>
 
 #### Virtual
 
+An anonymous data class with fields.
+
+| size                            | name      | description      |
+|---------------------------------|-----------|------------------|
+| *var*                           | `nfields` | number of fields |
+| `nfields` * [**field**](#field) | `fields`  | the fields       |
+
 #### Abstract
 
+| size  | name   | description |
+|-------|--------|-------------|
+| *var* | `name` | string ref  |
+
 #### Enum
+
+| size  | name          | description                     |
+|-------|---------------|---------------------------------|
+| *var* | `name`        | string ref                      |
+| *var* | `global`      |                                 |
+| *var* | `nconstructs` | number of constructs (variants) |
+
+##### Construct
+
+| size              | name      | description               |
+|-------------------|-----------|---------------------------|
+| *var*             | `name`    | string ref                |
+| *var*             | `nparams` | number of parameters      |
+| *var* * `nparams` | `params`  | type ref, parameters type |
 
 #### Null
 
@@ -165,9 +252,16 @@ present in hashlink. If `lib` contains a `?`, it means the library is optional a
 
 ### Opcodes
 
-There are 98 different opcodes.
+There are 98 different opcodes. I lack the motivation to detail them all here so
+look [over there](https://github.com/Gui-Yom/hlbc/blob/master/src/opcodes.rs). An opcode is an identifier and a sequence
+of arguments. There can be a variable number of arguments, in this case, an argument will indicate the number of
+arguments to parse.
+The arguments may refer to a register, an index in a pool, a field, a global function index or a jump offset.
 
-TODO
+#### Jump offsets
+
+Jump offsets counts the number of instructions to jump (not the bytes). They may be negative for a backward jump, in
+this case, they always target a `Label` instruction.
 
 ### Constants
 
