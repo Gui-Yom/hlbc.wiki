@@ -58,8 +58,7 @@ a = 3;
 var a = 0;
 if (a > 1) {
   a = 1;
-}
-else {
+} else {
   a = 2;
 }
 a = 3;
@@ -105,6 +104,32 @@ while (b > 5) {
 var b = 69;
 while (b > 5) {
   b = b - 2;
+}
+```
+
+</td></tr></table>
+
+## AST post processing
+
+The decompiler has a special post-processing step done directly on the output AST where it tries to add back some syntactic sugar.
+
+<table><tr><th>Before</th><th>After</th></tr><tr><td>
+
+```haxe
+static function main() {
+  var a = __add__("hello", "world");
+  var c = 3;
+  var b = __add__("number : ", __alloc__(itos(c, c), c));
+}
+```
+
+</td><td>
+
+```haxe
+static function main() {
+  var a = "hello" + "world";
+  var c = 3;
+  var b = "number : " + c;
 }
 ```
 
