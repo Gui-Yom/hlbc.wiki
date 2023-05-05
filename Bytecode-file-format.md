@@ -94,6 +94,7 @@ without parsing the whole file beforehand.
 | 19   | [Null](#null)         | Can possibly be null type, types aren't nullable by default |
 | 20   | [Method](#method)     | like Fun, but different                                     |
 | 21   | [Struct](#struct)     | like Obj, but different                                     |
+| 22   | [Packed](#packed)     | Packs the inner structure                                   |
 
 #### Fun
 
@@ -152,7 +153,7 @@ A consequence of this system is that you need to traverse the entire type hierar
 
 ##### Proto
 
-It's called Proto, but it's basically a class method.
+A class instance method.
 
 | size  | name     | description           |
 |-------|----------|-----------------------|
@@ -162,7 +163,7 @@ It's called Proto, but it's basically a class method.
 
 ##### Binding
 
-Bind a field to a function, usually for static functions or constructors.
+Binds a field to a function, usually for static functions or constructors.
 
 | size  | name     | description           |
 |-------|----------|-----------------------|
@@ -173,7 +174,7 @@ See [field references](#field-references).
 
 #### Ref
 
-The type of reference : Ref&lt;T>
+The type of reference : Ref&lt;T>. Same structure as other wrapper types.
 
 | size  | name   | description               |
 |-------|--------|---------------------------|
@@ -212,6 +213,8 @@ An anonymous data class with fields.
 
 #### Null
 
+Same structure as other wrapper types.
+
 | size  | name   | description |
 |-------|--------|-------------|
 | *var* | `type` | inner type  |
@@ -223,6 +226,14 @@ Same structure as [Fun](#fun).
 #### Struct
 
 Same structure as [Obj](#obj).
+
+#### Packed
+
+Same structure as other wrapper types.
+
+| size  | name   | description |
+|-------|--------|-------------|
+| *var* | `type` | inner type  |
 
 ### Natives
 
@@ -253,7 +264,7 @@ present in hashlink. If `lib` contains a `?`, it means the library is optional a
 ### Opcodes
 
 There are 98 different opcodes. I lack the motivation to detail them all here so
-look [over there](https://github.com/Gui-Yom/hlbc/blob/master/src/opcodes.rs). An opcode is an identifier and a sequence
+look [over there](https://github.com/Gui-Yom/hlbc/blob/master/hlbc/src/opcodes.rs). An opcode is an identifier and a sequence
 of arguments. There can be a variable number of arguments, in this case, an argument will indicate the number of
 arguments to parse.
 The arguments may refer to a register, an index in a pool, a field, a global function index or a jump offset.
